@@ -29,6 +29,24 @@ python app.py
 Open <http://127.0.0.1:5000> to submit the form. The app does not accept or
 save file uploads. The Compose database credentials are for development only.
 
+## Run with Docker
+
+Build and start the application image:
+
+```bash
+docker build -t friendly-garbanzo .
+docker run --rm -p 5000:5000 \
+  -e DATABASE_URL=postgresql://friendly_garbanzo:friendly_garbanzo@host.docker.internal:5432/friendly_garbanzo \
+  -e SECRET_KEY=replace-with-a-secret \
+  -e OIDC_ISSUER=https://identity-provider.example \
+  -e OIDC_CLIENT_ID=your-client-id \
+  -e OIDC_CLIENT_SECRET=your-client-secret \
+  friendly-garbanzo
+```
+
+Set `DATABASE_URL` to a PostgreSQL server reachable from the container, and
+provide the OIDC settings described below. Keep secrets out of source control.
+
 ## OpenID Connect login
 
 The form requires an OpenID Connect login. Configure the application with an
