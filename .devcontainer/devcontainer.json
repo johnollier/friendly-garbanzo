@@ -3,13 +3,16 @@
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspaces/friendly-garbanzo",
-  "forwardPorts": [5000, 5432],
+  "forwardPorts": [5000, 5432, 8080],
   "portsAttributes": {
     "5000": {
       "label": "Flask app"
     },
     "5432": {
       "label": "PostgreSQL"
+    },
+    "8080": {
+      "label": "Keycloak"
     }
   },
   "postCreateCommand": "pip install -r requirements.txt",

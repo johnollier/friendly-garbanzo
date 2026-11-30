@@ -6,9 +6,18 @@ from psycopg.types.json import Jsonb
 from flask import Flask, redirect, render_template, request, session, url_for
 
 
+auth_enabled_setting = os.environ.get("AUTH_ENABLED", "true").strip().lower()
+if auth_enabled_setting in {"1", "true", "yes", "on"}:
+    auth_enabled = True
+elif auth_enabled_setting in {"0", "false", "no", "off"}:
+    auth_enabled = False
+else:
+    raise ValueError("AUTH_ENABLED must be a boolean value.")
+
 app = Flask(__name__)
 app.config.update(
     SECRET_KEY=os.environ.get("SECRET_KEY"),
+    AUTH_ENABLED=auth_enabled,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "true").lower()
@@ -41,6 +50,8 @@ def missing_auth_configuration():
 
 @app.before_request
 def require_login():
+    if not app.config["AUTH_ENABLED"]:
+        return None
     if request.endpoint in {"login", "auth_callback", "static"}:
         return None
     missing_settings = missing_auth_configuration()
@@ -53,6 +64,8 @@ def require_login():
 
 @app.route("/login")
 def login():
+    if not app.config["AUTH_ENABLED"]:
+        return redirect(url_for("home"))
     missing_settings = missing_auth_configuration()
     if missing_settings:
         return f"Missing required authentication configuration: {', '.join(missing_settings)}", 503
@@ -61,6 +74,8 @@ def login():
 
 @app.route("/auth/callback")
 def auth_callback():
+    if not app.config["AUTH_ENABLED"]:
+        return redirect(url_for("home"))
     missing_settings = missing_auth_configuration()
     if missing_settings:
         return f"Missing required authentication configuration: {', '.join(missing_settings)}", 503
@@ -75,7 +90,8 @@ def auth_callback():
 
 @app.route("/logout")
 def logout():
-    session.clear()
+    if app.config["AUTH_ENABLED"]:
+        session.clear()
     return render_template("logged_out.html")
 
 
