@@ -8,6 +8,11 @@ services:
     command: sleep infinity
     environment:
       DATABASE_URL: postgresql://friendly_garbanzo:friendly_garbanzo@db:5432/friendly_garbanzo
+      SECRET_KEY: 2c2465c6cdc49416cb65cbce7933a13fa09d2c7e3eaf8941fc7b0bc8e8ca01e6
+      AUTH_ENABLED: true
+      OIDC_ISSUER: http://keycloak:8080/realms/friendly_garbanzo
+      OIDC_CLIENT_ID: friendly-garbanzo 
+      OIDC_CLIENT_SECRET: wE4IoqQZX3GTk8lLfEacAokeXKcI0FUg 
     depends_on:
       db:
         condition: service_healthy
