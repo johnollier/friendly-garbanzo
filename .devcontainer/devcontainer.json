@@ -1,12 +1,12 @@
 {
   "name": "friendly-garbanzo",
   "dockerComposeFile": "docker-compose.yml",
-  "service": "app",
+  "service": "application",
   "workspaceFolder": "/workspaces/friendly-garbanzo",
   "forwardPorts": [5000, 5432, 8080],
   "portsAttributes": {
     "5000": {
-      "label": "Flask app"
+      "label": "Flask application"
     },
     "5432": {
       "label": "PostgreSQL"

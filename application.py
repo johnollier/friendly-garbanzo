@@ -14,8 +14,8 @@ elif auth_enabled_setting in {"0", "false", "no", "off"}:
 else:
     raise ValueError("AUTH_ENABLED must be a boolean value.")
 
-app = Flask(__name__)
-app.config.update(
+application = Flask(__name__)
+application.config.update(
     SECRET_KEY=os.environ.get("SECRET_KEY"),
     AUTH_ENABLED=auth_enabled,
     SESSION_COOKIE_HTTPONLY=True,
@@ -24,7 +24,7 @@ app.config.update(
     in {"1", "true", "yes"},
 )
 
-oauth = OAuth(app)
+oauth = OAuth(application)
 oidc_issuer = os.environ.get("OIDC_ISSUER")
 oidc_client_id = os.environ.get("OIDC_CLIENT_ID")
 oidc_client_secret = os.environ.get("OIDC_CLIENT_SECRET")
@@ -40,7 +40,7 @@ if oidc_issuer and oidc_client_id and oidc_client_secret:
 
 def missing_auth_configuration():
     required_settings = {
-        "SECRET_KEY": app.config["SECRET_KEY"],
+        "SECRET_KEY": application.config["SECRET_KEY"],
         "OIDC_ISSUER": oidc_issuer,
         "OIDC_CLIENT_ID": oidc_client_id,
         "OIDC_CLIENT_SECRET": oidc_client_secret,
@@ -48,9 +48,9 @@ def missing_auth_configuration():
     return [name for name, value in required_settings.items() if not value]
 
 
-@app.before_request
+@application.before_request
 def require_login():
-    if not app.config["AUTH_ENABLED"]:
+    if not application.config["AUTH_ENABLED"]:
         return None
     if request.endpoint in {"login", "auth_callback", "static"}:
         return None
@@ -62,9 +62,9 @@ def require_login():
     return None
 
 
-@app.route("/login")
+@application.route("/login")
 def login():
-    if not app.config["AUTH_ENABLED"]:
+    if not application.config["AUTH_ENABLED"]:
         return redirect(url_for("home"))
     missing_settings = missing_auth_configuration()
     if missing_settings:
@@ -72,9 +72,9 @@ def login():
     return oauth.oidc.authorize_redirect(url_for("auth_callback", _external=True))
 
 
-@app.route("/auth/callback")
+@application.route("/auth/callback")
 def auth_callback():
-    if not app.config["AUTH_ENABLED"]:
+    if not application.config["AUTH_ENABLED"]:
         return redirect(url_for("home"))
     missing_settings = missing_auth_configuration()
     if missing_settings:
@@ -88,9 +88,9 @@ def auth_callback():
     return redirect(url_for("home"))
 
 
-@app.route("/logout")
+@application.route("/logout")
 def logout():
-    if app.config["AUTH_ENABLED"]:
+    if application.config["AUTH_ENABLED"]:
         session.clear()
     return render_template("logged_out.html")
 
@@ -104,7 +104,7 @@ def save_submission(form_data):
         )
 
 
-@app.route("/", methods=["GET", "POST"])
+@application.route("/", methods=["GET", "POST"])
 def home():
     if request.method == "POST":
         if request.files:
@@ -115,4 +115,4 @@ def home():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", debug=True)
+    application.run(host="0.0.0.0", debug=True)
