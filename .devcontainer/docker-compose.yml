@@ -1,5 +1,5 @@
 services:
-  app:
+  application:
     build:
       context: ..
       dockerfile: .devcontainer/Dockerfile

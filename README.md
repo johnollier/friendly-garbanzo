@@ -1,6 +1,6 @@
 # friendly-garbanzo
 
-A simple Flask web app that renders and handles a text-based contact form.
+A simple Flask web application that renders and handles a text-based contact form.
 Form submissions are saved in PostgreSQL.
 
 ## Run in Codespaces
@@ -11,10 +11,10 @@ is available on port 8080; its development admin credentials are `admin` /
 `admin`.
 
 ```bash
-python app.py
+python application.py
 ```
 
-Open the forwarded port 5000 to use the app. PostgreSQL is available to the app
+Open the forwarded port 5000 to use the application. PostgreSQL is available to the application
 at `db:5432`; the development connection URL is configured in the Compose file.
 
 ## Run locally
@@ -31,7 +31,7 @@ export OIDC_ISSUER=http://localhost:8080/realms/friendly-garbanzo
 export OIDC_CLIENT_ID=friendly-garbanzo
 export OIDC_CLIENT_SECRET=replace-with-client-secret
 export SESSION_COOKIE_SECURE=false
-python app.py
+python application.py
 ```
 
 Before logging in, configure a Keycloak realm and client:
@@ -43,7 +43,7 @@ Before logging in, configure a Keycloak realm and client:
 4. Set its valid redirect URI to `http://127.0.0.1:5000/auth/callback`, then
    copy its client secret from the Credentials tab into `OIDC_CLIENT_SECRET`.
 
-Open <http://127.0.0.1:5000> to use the app. The app does not accept or save
+Open <http://127.0.0.1:5000> to use the application. The application does not accept or save
 file uploads. The Compose database and Keycloak credentials are for development
 only.
 
@@ -78,7 +78,7 @@ callback URL with the identity provider:
 http://127.0.0.1:5000/auth/callback
 ```
 
-Set these environment variables before starting the app:
+Set these environment variables before starting the application:
 
 ```bash
 export SECRET_KEY="$(openssl rand -hex 32)"
@@ -89,7 +89,7 @@ export OIDC_CLIENT_SECRET="your-client-secret"
 ```
 
 For local HTTP development, also set
-`SESSION_COOKIE_SECURE=false`. In production, serve the app over HTTPS and
+`SESSION_COOKIE_SECURE=false`. In production, serve the application over HTTPS and
 leave secure session cookies enabled. Keep the client secret and session key
 out of source control. Configure the identity provider's allowed callback URL
-to match the public app URL, including `/auth/callback`.
+to match the public application URL, including `/auth/callback`.
