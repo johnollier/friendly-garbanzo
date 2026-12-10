@@ -1,0 +1,29 @@
+name: Deploy to Elastic Beanstalk
+
+on:
+  push:
+    branches:
+      - main  # or your target branch
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ARN }}
+          aws-region: eu-north-1
+
+      - name: Deploy to Elastic Beanstalk
+        uses: aws-elasticbeanstalk/deploy-action@v1
+        with:
+          application-name: friendly-garbanzo
+          environment-name: friendly-garbanzo
+          region: eu-north-1
