@@ -22,8 +22,11 @@ jobs:
           aws-region: eu-north-1
 
       - name: Deploy to Elastic Beanstalk
-        uses: aws-elasticbeanstalk/deploy-action@v1
+        uses: einaregilsson/beanstalk-deploy@v22
         with:
-          application-name: friendly-garbanzo
-          environment-name: friendly-garbanzo
+          application_name: friendly-garbanzo
+          environment_name: friendly-garbanzo
           region: eu-north-1
+          version_label: ${{ github.sha }}
+          deployment_package: deploy.zip
+
