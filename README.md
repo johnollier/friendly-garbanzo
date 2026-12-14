@@ -71,8 +71,9 @@ provide the OIDC settings described below. Keep secrets out of source control.
 Set `AUTH_ENABLED=true` to require an OpenID Connect login. Authentication is
 enabled by default. Set `AUTH_ENABLED=false` to bypass login (for trusted local
 development only); OIDC settings are not required when authentication is
-disabled. Configure an issuer that supports OIDC discovery, and register this
-callback URL with the identity provider:
+disabled. A `SECRET_KEY` is still required to protect form submissions with
+CSRF validation. Configure an issuer that supports OIDC discovery, and register
+this callback URL with the identity provider:
 
 ```text
 http://127.0.0.1:5000/auth/callback

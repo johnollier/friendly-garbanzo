@@ -35,19 +35,25 @@
     <p>For information on how HM Land Registry processes your personal information, see our Personal Information
       Charter. </p>
     <form method="post" aria-label="transfer details">
+      {{ form.hidden_tag() }}
       {% if error %}
       <p class="form-message" role="alert">{{ error }}</p>
       {% endif %}
       {% if submitted %}
       <p class="form-message" role="status">Thanks for your submission.</p>
       {% endif %}
+      {% for field in form %}
+      {% for field_error in field.errors %}
+      <p class="form-message" role="alert">{{ field.label.text }}: {{ field_error }}</p>
+      {% endfor %}
+      {% endfor %}
       <section class="grid-table" role="table">
         <div class="field-note">
           <p>Leave blank if not yet registered.</p>
         </div>
         <div class="field-control field-control-top">
           <p>1. Title number(s) of the property:</p>
-          <input id="title-numbers" name="title-numbers" type="text" required>
+          {{ form.title_numbers(id="title-numbers") }}
         </div>
 
         <div class="field-note">
@@ -56,7 +62,7 @@
         </div>
         <div class="field-control">
           <p>2. Property:</p>
-          <input id="property" name="property type=" text" required>
+          {{ form.property_address(id="property") }}
         </div>
 
         <div class="field-note">
@@ -65,7 +71,7 @@
         </div>
         <div class="field-control">
           <p>3. Date:</p>
-          <input id="date" name="date" type="text" required>
+          {{ form.date(id="date") }}
         </div>
 
         <div class="field-note">
@@ -78,18 +84,18 @@
         </div>
         <div class="field-control">
           <p>4. Transferor:</p>
-          <input id="transferor" name="transferor" type="text" required>
+          {{ form.transferor(id="transferor") }}
           <h4>UK incorporated companies/LLPs</h4>
           <p>Registered number of company or limited liability partnership including any prefix:</p>
           <h4>For overseas entities</h4>
           <p>(a) Territory of incorporation or formation:</p>
-          <input id="territory" name="territory" type="text" required>
+          {{ form.transferor_territory(id="transferor-territory") }}
           <p>(b) Overseas entity ID issued by Companies House, including any prefix:</p>
-          <input id="overseas" name="overseas" type="text" required>
+          {{ form.transferor_overseas_entity_id(id="transferor-overseas-entity-id") }}
           <p>(c) Where the entity is a company with a place of business in the United
             Kingdom,
             the registered number, if any, issued by Companies House, including any prefix:</p>
-          <input id="company-number" name="overseas" type="text" required>
+          {{ form.transferor_company_number(id="transferor-company-number") }}
         </div>
         <div class="field-note">
           <p>Give full name(s) of all the persons to be shown as registered proprietors.</p>
@@ -104,18 +110,18 @@
         </div>
         <div class="field-control">
           <p>5. Transferee for entry in the register</p>
-          <input id="transferee" name="transferee" type="text" required>
+          {{ form.transferee(id="transferee") }}
           <h4>UK incorporated companies/LLPs</h4>
           <p>Registered number of company or limited liability partnership including any prefix:</p>
           <h4>For overseas entities</h4>
           <p>(a) Territory of incorporation or formation:</p>
-          <input id="territory" name="territory" type="text" required>
+          {{ form.transferee_territory(id="transferee-territory") }}
           <p>(b) Overseas entity ID issued by Companies House, including any prefix:</p>
-          <input id="overseas" name="overseas" type="text" required>
+          {{ form.transferee_overseas_entity_id(id="transferee-overseas-entity-id") }}
           <p>(c) Where the entity is a company with a place of business in the United
             Kingdom,
             the registered number, if any, issued by Companies House, including any prefix:</p>
-          <input id="company-number" name="overseas" type="text" required>
+          {{ form.transferee_company_number(id="transferee-company-number") }}
         </div>
 
         <div class="field-note">
@@ -127,7 +133,7 @@
         <div class="field-control">
           <p>6. Transferee's intended address(es) for service for entry in the
             register:</p>
-          <input id="address-for-service" name="address-for-service type=" text" required>
+          {{ form.address_for_service(id="address-for-service") }}
         </div>
 
         <div class="field-note">
@@ -145,7 +151,7 @@
           <p>The transferor has received from the transferee for the property the following
             sum
             (in words and figures):</p>
-          <input id="consideration" name="consideration" type="text" required>
+          {{ form.consideration(id="consideration") }}
         </div>
 
         <div class="field-note">
@@ -154,10 +160,9 @@
         </div>
         <div class="field-control">
           <p>9. The transferor transfers with</p>
-          <input id="full-title-guarantee" name="title-guarantee" type="radio" required>
-          <label for="full-title-guarantee">full title guarantee</label><br />
-          <input id="limited-title-guarantee" name="title-guarantee" type="radio" required>
-          <label for="limited-title-guarantee">limited title guarantee</label>
+          {% for option in form.title_guarantee %}
+          {{ option }} {{ option.label }}<br />
+          {% endfor %}
         </div>
 
         <div class="field-note">
@@ -175,11 +180,9 @@
         </div>
         <div class="field-control">
           <p>10. Declaration of trust. The transferee is more than one person and</p>
-          <input id="joint-tenants" name="declaration-of-trust" type="radio" required>
-          <label for="joint-tenants">they are to hold the property on trust for themselves as joint tenants</label>
-          <input id="tenants-in-common" name="declaration-of-trust" type="radio" required>
-          <label for="tenants-in-common">they are to hold the property on trust for themselves as tenants in common in
-            equal shares</label>
+          {% for option in form.declaration_of_trust %}
+          {{ option }} {{ option.label }}
+          {% endfor %}
         </div>
 
         <div class="field-note">
@@ -188,7 +191,7 @@
         </div>
         <div class="field-control">
           <p>11. Additional provisions</p>
-          <textarea id="additional-provisions" name="additional-provisions" type="text" required></textarea>
+          {{ form.additional_provisions(id="additional-provisions") }}
         </div>
 
         <div class="field-note">
@@ -207,10 +210,11 @@
         </div>
         <div class="field-control">
           <p>12. Execution</p>
-          <textarea id="execution" name="execution" type="text" required></textarea>
+          {{ form.execution(id="execution") }}
         </div>
       </section>
 
+      {{ form.submit() }}
     </form>
   </main>
 </body>

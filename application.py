@@ -4,6 +4,48 @@ from authlib.integrations.flask_client import OAuth
 import psycopg
 from psycopg.types.json import Jsonb
 from flask import Flask, redirect, render_template, request, session, url_for
+from flask_wtf import FlaskForm
+from wtforms import RadioField, StringField, SubmitField, TextAreaField
+from wtforms.validators import InputRequired
+
+
+class TransferForm(FlaskForm):
+    title_numbers = StringField(validators=[InputRequired()])
+    property_address = StringField(validators=[InputRequired()])
+    date = StringField(validators=[InputRequired()])
+    transferor = StringField(validators=[InputRequired()])
+    transferor_territory = StringField(validators=[InputRequired()])
+    transferor_overseas_entity_id = StringField(validators=[InputRequired()])
+    transferor_company_number = StringField(validators=[InputRequired()])
+    transferee = StringField(validators=[InputRequired()])
+    transferee_territory = StringField(validators=[InputRequired()])
+    transferee_overseas_entity_id = StringField(validators=[InputRequired()])
+    transferee_company_number = StringField(validators=[InputRequired()])
+    address_for_service = StringField(validators=[InputRequired()])
+    consideration = StringField(validators=[InputRequired()])
+    title_guarantee = RadioField(
+        choices=[
+            ("full", "full title guarantee"),
+            ("limited", "limited title guarantee"),
+        ],
+        validators=[InputRequired()],
+    )
+    declaration_of_trust = RadioField(
+        choices=[
+            (
+                "joint_tenants",
+                "they are to hold the property on trust for themselves as joint tenants",
+            ),
+            (
+                "tenants_in_common",
+                "they are to hold the property on trust for themselves as tenants in common in equal shares",
+            ),
+        ],
+        validators=[InputRequired()],
+    )
+    additional_provisions = TextAreaField(validators=[InputRequired()])
+    execution = TextAreaField(validators=[InputRequired()])
+    submit = SubmitField("Submit transfer")
 
 
 auth_enabled_setting = os.environ.get("AUTH_ENABLED", "true").strip().lower()
@@ -51,6 +93,8 @@ def missing_auth_configuration():
 @application.before_request
 def require_login():
     if not application.config["AUTH_ENABLED"]:
+        if not application.config["SECRET_KEY"]:
+            return "Missing required application configuration: SECRET_KEY", 503
         return None
     if request.endpoint in {"login", "auth_callback", "static"}:
         return None
@@ -106,12 +150,26 @@ def save_submission(form_data):
 
 @application.route("/", methods=["GET", "POST"])
 def home():
+    form = TransferForm()
     if request.method == "POST":
         if request.files:
-            return render_template("form.html", error="File uploads are not supported."), 400
-        save_submission(request.form.to_dict(flat=False))
-        return render_template("form.html", submitted=True)
-    return render_template("form.html")
+            return render_template(
+                "form.html",
+                form=form,
+                error="File uploads are not supported.",
+            ), 400
+        if form.validate_on_submit():
+            form_data = request.form.to_dict(flat=False)
+            form_data.pop(form.csrf_token.name, None)
+            form_data.pop(form.submit.name, None)
+            save_submission(form_data)
+            return render_template(
+                "form.html",
+                form=TransferForm(formdata=None),
+                submitted=True,
+            )
+        return render_template("form.html", form=form), 400
+    return render_template("form.html", form=form)
 
 
 if __name__ == "__main__":
