@@ -26,11 +26,8 @@ jobs:
         run: aws sts get-caller-identity
 
       - name: Deploy to Elastic Beanstalk
-        uses: einaregilsson/beanstalk-deploy@v22
+        uses: aws-actions/aws-elasticbeanstalk-deploy@v1
         with:
           application_name: friendly-garbanzo
           environment_name: friendly-garbanzo
           region: eu-north-1
-          version_label: ${{ github.sha }}
-          deployment_package: deploy.zip
-
