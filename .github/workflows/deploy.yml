@@ -28,6 +28,6 @@ jobs:
       - name: Deploy to Elastic Beanstalk
         uses: aws-actions/aws-elasticbeanstalk-deploy@v1
         with:
-          application_name: friendly-garbanzo
-          environment_name: friendly-garbanzo
-          region: eu-north-1
+          application-name: friendly-garbanzo
+          environment-name: friendly-garbanzo
+          aws-region: eu-north-1
